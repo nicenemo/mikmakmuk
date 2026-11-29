@@ -1,0 +1,36 @@
+#!/usr/bin/env ansible-playbook
+---
+# Desk run on mik (ADR 0018): switch the screen lock, the screen blanking and the automatic suspend of the
+# Plasma session off, so that the tests of the presentation clicker can type into the real desktop without the
+# screen locking in between. Not part of setup.yml: it changes the settings of the owner's desktop, so it is run
+# on purpose and undone by nachtgespenst-desk-teardown.yml (which removes the keys again, so Plasma falls back
+# to its defaults).
+# Run it on mik itself:  ansible-playbook playbooks/nachtgespenst-desk-setup.yml --limit mik -c local
+# The key names are those of Plasma 6 (kscreenlockerrc and powerdevilrc); check them on mik with
+# `kreadconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle` before relying on
+# them, and change vars/nachtgespenst-desk.yml if a Plasma version names them otherwise.
+- name: Switch the screen lock and the sleep of the Plasma session off on mik
+  hosts: nachtgespenst
+  become: false
+  vars_files:
+    - vars/nachtgespenst-desk.yml
+  vars:
+    config_dir: "/home/{{ target_user }}/.config"
+  tasks:
+    - name: Create the configuration directory when the session has none yet
+      ansible.builtin.file:
+        path: "{{ config_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Switch the lock, the blanking and the suspend off
+      community.general.ini_file:
+        path: "{{ config_dir }}/{{ item.file }}"
+        section: "{{ item.section }}"
+        option: "{{ item.option }}"
+        value: "{{ item.value }}"
+        no_extra_spaces: true
+        mode: "0600"
+      loop: "{{ nachtgespenst_desk_settings }}"
+      loop_control:
+        label: "{{ item.file }} {{ item.section }} {{ item.option }}"

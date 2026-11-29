@@ -1,0 +1,24 @@
+#!/usr/bin/env ansible-playbook
+---
+# Reverts nachtgespenst-desk-setup.yml: the keys are removed, so Plasma uses its own defaults for the lock and
+# the sleep again. A value that the owner had set by hand before the desk run is gone too: set it again in
+# System Settings.
+- name: Switch the screen lock and the sleep of the Plasma session on again on mik
+  hosts: nachtgespenst
+  become: false
+  vars_files:
+    - vars/nachtgespenst-desk.yml
+  vars:
+    config_dir: "/home/{{ target_user }}/.config"
+  tasks:
+    - name: Remove the desk settings
+      community.general.ini_file:
+        path: "{{ config_dir }}/{{ item.file }}"
+        section: "{{ item.section }}"
+        option: "{{ item.option }}"
+        state: absent
+        no_extra_spaces: true
+        mode: "0600"
+      loop: "{{ nachtgespenst_desk_settings }}"
+      loop_control:
+        label: "{{ item.file }} {{ item.section }} {{ item.option }}"

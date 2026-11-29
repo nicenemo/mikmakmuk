@@ -1,0 +1,25 @@
+---
+# The settings of the Plasma session that a desk run switches off (nachtgespenst-desk-setup.yml) and that
+# nachtgespenst-desk-teardown.yml removes again (it ignores the values). A section such as [AC][Display] is written
+# as "AC][Display" (the ini_file module adds the outer brackets). Plasma 6 names; check them on mik with kreadconfig6.
+nachtgespenst_desk_settings:
+  - file: kscreenlockerrc
+    section: Daemon
+    option: Autolock
+    value: "false"
+  - file: kscreenlockerrc
+    section: Daemon
+    option: LockOnResume
+    value: "false"
+  - file: powerdevilrc
+    section: "AC][Display"
+    option: DimDisplayWhenIdle
+    value: "false"
+  - file: powerdevilrc
+    section: "AC][Display"
+    option: TurnOffDisplayWhenIdle
+    value: "false"
+  - file: powerdevilrc
+    section: "AC][SuspendAndShutdown"
+    option: AutoSuspendAction
+    value: "0"

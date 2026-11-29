@@ -38,6 +38,7 @@
         - /etc/udev/rules.d/70-nachtgespenst-hidraw.rules
         - /etc/udev/rules.d/71-nachtgespenst-hid-bpf.rules
         - /etc/udev/rules.d/72-nachtgespenst-input.rules
+        - /etc/polkit-1/rules.d/50-nachtgespenst-inhibit.rules
         - /etc/systemd/system/nachtgespenst-hid-bpf@.service
         - /opt/nachtgespenst-hid-bpf
         - /sys/fs/bpf/nachtgespenst
@@ -76,6 +77,25 @@
         cmd: "gpasswd -d {{ target_user }} uucp"
       changed_when: true
       when: target_user in (getent_group['uucp'][2] | split(','))
+
+    - name: Look up the input group
+      ansible.builtin.getent:
+        database: group
+        key: "{{ nachtgespenst_input_group }}"
+        fail_key: false
+
+    - name: Remove the target user from the input group
+      ansible.builtin.command:
+        cmd: "gpasswd -d {{ target_user }} {{ nachtgespenst_input_group }}"
+      changed_when: true
+      when:
+        - getent_group[nachtgespenst_input_group] is not none
+        - target_user in (getent_group[nachtgespenst_input_group][2] | split(','))
+
+    - name: Remove the input group
+      ansible.builtin.group:
+        name: "{{ nachtgespenst_input_group }}"
+        state: absent
 
     - name: Remove the packages that setup installed
       community.general.pacman:

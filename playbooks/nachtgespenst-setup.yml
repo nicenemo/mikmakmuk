@@ -28,7 +28,8 @@
       # Start the HID-BPF loader when the board appears
       - src: 71-nachtgespenst-hid-bpf.rules
         dest: 71-nachtgespenst-hid-bpf.rules
-      # /dev/input/eventN of the board for the logged-in user (SerialTest grabs its keyboard and reads the host LEDs)
+      # /dev/input/eventN of the board for the group ngboard and the user at the desk
+      # (SerialTest grabs its keyboard and reads the host LEDs)
       - src: 72-nachtgespenst-input.rules
         dest: 72-nachtgespenst-input.rules
 
@@ -48,12 +49,18 @@
         local_state:
           installed_packages: >-
             {{ ((ansible_local['mikmakmuk_nachtgespenst']['installed_packages'] | default([]))
-                + (nachtgespenst_packages | difference(ansible_facts['packages'] | list)))
+                + ((nachtgespenst_packages + nachtgespenst_desktop_test_packages)
+                  | difference(ansible_facts['packages'] | list)))
                 | unique | sort }}
 
     - name: Install the development packages
       community.general.pacman:
         name: "{{ nachtgespenst_packages }}"
+        state: present
+
+    - name: Install the programs to test the presentation clicker against
+      community.general.pacman:
+        name: "{{ nachtgespenst_desktop_test_packages }}"
         state: present
 
     # AUR packages cannot be built by this playbook: say which ones are missing and carry on.
@@ -129,6 +136,25 @@
         name: "{{ target_user }}"
         groups: uucp
         append: true
+
+    - name: Create the group that may read the board's input nodes
+      ansible.builtin.group:
+        name: "{{ nachtgespenst_input_group }}"
+        system: true
+
+    - name: Add the target user to that group (a new login is needed)
+      ansible.builtin.user:
+        name: "{{ target_user }}"
+        groups: "{{ nachtgespenst_input_group }}"
+        append: true
+
+    - name: Allow the target user to block sleep and idle from an SSH session
+      ansible.builtin.template:
+        src: "{{ project_root }}/templates/50-nachtgespenst-inhibit.rules.j2"
+        dest: /etc/polkit-1/rules.d/50-nachtgespenst-inhibit.rules
+        owner: root
+        group: root
+        mode: "0644"
 
     - name: Install the udev rule files
       ansible.builtin.copy:

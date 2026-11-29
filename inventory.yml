@@ -95,6 +95,23 @@ all:
           - socat
           - gitleaks
           - claude-code
+        # The group that may read the board's /dev/input/eventN (files/72-nachtgespenst-input.rules):
+        # mik is used over SSH, where uaccess gives nothing.
+        nachtgespenst_input_group: ngboard
+        # Programs to test the presentation clicker against, on a virtual KWin (kwin_wayland --virtual, KDE's own
+        # compositor, headless) and on the real desktop (ADR 0018). Large: libreoffice-fresh and calligra.
+        nachtgespenst_desktop_test_packages:
+          - kwin
+          - plasma-wayland-protocols
+          - wayland
+          - qt6-wayland
+          - qt6-tools
+          - okular
+          - libreoffice-fresh
+          - calligra
+          - spectacle
+          - geckodriver
+          - chromium
         # trufflehog is what the pre-push hook of the repositories calls: the release binary of this version is
         # installed (checksum from the release), unless the AUR package trufflehog-bin is installed already.
         trufflehog_version: 3.100.0
@@ -102,3 +119,4 @@ all:
         # zoom is installed on mik already.
         nachtgespenst_aur_packages:
           - zoom
+          - kdotool

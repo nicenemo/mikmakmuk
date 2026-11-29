@@ -1,0 +1,11 @@
+// {{ ansible_managed }}
+// Nachtgespenst tests on mik (ADR 0018): the test user may take blocking inhibitor locks for sleep and idle from an SSH
+// session, so that the machine neither suspends nor goes idle during a run (systemd-inhibit --what=sleep:idle ...).
+// Without this rule logind asks for an interactive authentication that an SSH session cannot give.
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.login1.inhibit-block-sleep" ||
+         action.id == "org.freedesktop.login1.inhibit-block-idle") &&
+        subject.user == "{{ target_user }}") {
+        return polkit.Result.YES;
+    }
+});
