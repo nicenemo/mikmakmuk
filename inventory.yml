@@ -79,6 +79,7 @@ all:
           - esptool
           - cmake
           - ninja
+          - ccache
           - unzip
           - git
           - base-devel
