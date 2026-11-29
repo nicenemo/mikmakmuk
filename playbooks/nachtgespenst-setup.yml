@@ -147,14 +147,7 @@
         name: "{{ target_user }}"
         groups: "{{ nachtgespenst_input_group }}"
         append: true
-      register: input_group_member
-
-    - name: Say that a new login is needed for the group
-      ansible.builtin.debug:
-        msg: >-
-          {{ target_user }} was added to {{ nachtgespenst_input_group }}: log out of every SSH and tmux session
-          and in again (and start Claude Code again) before /dev/input/event* of the board can be read.
-      when: input_group_member is changed
+      notify: Say that a new login is needed
 
     - name: Allow the target user to block sleep and idle from an SSH session
       ansible.builtin.template:
@@ -206,6 +199,12 @@
       notify: Reload systemd
 
   handlers:
+    - name: Say that a new login is needed
+      ansible.builtin.debug:
+        msg: >-
+          {{ target_user }} was added to {{ nachtgespenst_input_group }}: log out of every SSH and tmux session
+          and in again (and start Claude Code again) before /dev/input/event* of the board can be read.
+
     - name: Reload systemd
       ansible.builtin.systemd:
         daemon_reload: true
