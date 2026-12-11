@@ -1,0 +1,45 @@
+#!/usr/bin/env ansible-playbook
+---
+# Audio on mik: the internal speaker and the monitor on DisplayPort / USB-C as outputs at the same time (ADR 0019).
+# Only mik has a desktop session and speakers.
+# Run it on mik itself:  ansible-playbook playbooks/audio-setup.yml --limit mik -c local -K
+- name: Set up the audio outputs on mik
+  hosts: mik
+  become: true
+  vars:
+    project_root: "{{ playbook_dir | dirname }}"
+    audio_user: "{{ bootstrap_user }}"
+
+  tasks:
+    - name: Create the configuration directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - /etc/alsa-card-profile/mixer/profile-sets
+        - /etc/wireplumber/wireplumber.conf.d
+
+    - name: Install the card profile set
+      ansible.builtin.copy:
+        src: "{{ project_root }}/files/mikmakmuk-mik-audio.conf"
+        dest: /etc/alsa-card-profile/mixer/profile-sets/mikmakmuk-mik-audio.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart WirePlumber
+
+    - name: Install the WirePlumber rules
+      ansible.builtin.copy:
+        src: "{{ project_root }}/files/51-mikmakmuk-audio.conf"
+        dest: /etc/wireplumber/wireplumber.conf.d/51-mikmakmuk-audio.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart WirePlumber
+
+  handlers:
+    - name: Import the WirePlumber restart handlers
+      ansible.builtin.import_tasks: tasks/restart-wireplumber.yml

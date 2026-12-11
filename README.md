@@ -38,6 +38,7 @@ Design choices and hardware constraints are tracked in the [`adr/`](./adr/) dire
 - [ADR 0014: Git Branching Strategy for Service Isolation](./adr/0014-git-branching-strategy.md)
 - [ADR 0015: Storing ssh keys unencrypted](./0015-storying-ssh-keys-unencrytpted.md)
 - [ADR 0016: Secret Scanning with Git Hooks](./adr/0016-secret-scanning-with-git-hooks.md)
+- [ADR 0019: Internal speaker and monitor audio on mik](./adr/0019-all-audio-outputs-on-mik.md)
 
 ---
 

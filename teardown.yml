@@ -11,6 +11,9 @@
 - name: Import Nachtgespenst Teardown Playbook
   ansible.builtin.import_playbook: playbooks/nachtgespenst-teardown.yml
 
+- name: Import Audio Teardown Playbook
+  ansible.builtin.import_playbook: playbooks/audio-teardown.yml
+
 - name: Import Network Teardown Playbook
   ansible.builtin.import_playbook: playbooks/network-teardown.yml
 

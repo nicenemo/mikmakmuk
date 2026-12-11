@@ -1,0 +1,27 @@
+---
+# Handlers, imported by audio-setup.yml and audio-teardown.yml.
+# Restart WirePlumber in the session of audio_user. Without a running session there is nothing to restart:
+# the configuration is read at the next login.
+- name: Look up the audio user
+  listen: Restart WirePlumber
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ audio_user }}"
+
+- name: Check for a running user session
+  listen: Restart WirePlumber
+  ansible.builtin.stat:
+    path: "/run/user/{{ ansible_facts['getent_passwd'][audio_user][1] }}/bus"
+  register: audio_user_bus
+
+- name: Restart the WirePlumber user service
+  listen: Restart WirePlumber
+  ansible.builtin.systemd_service:
+    name: wireplumber
+    scope: user
+    state: restarted
+  become: true
+  become_user: "{{ audio_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['getent_passwd'][audio_user][1] }}"
+  when: audio_user_bus.stat.exists

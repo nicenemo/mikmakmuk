@@ -1,0 +1,22 @@
+#!/usr/bin/env ansible-playbook
+---
+# Reverts audio-setup.yml on mik: back to the default profile set (one output of the built-in audio at a time).
+- name: Remove the audio output configuration from mik
+  hosts: mik
+  become: true
+  vars:
+    audio_user: "{{ bootstrap_user }}"
+
+  tasks:
+    - name: Remove the WirePlumber rules and the card profile set
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/wireplumber/wireplumber.conf.d/51-mikmakmuk-audio.conf
+        - /etc/alsa-card-profile/mixer/profile-sets/mikmakmuk-mik-audio.conf
+      notify: Restart WirePlumber
+
+  handlers:
+    - name: Import the WirePlumber restart handlers
+      ansible.builtin.import_tasks: tasks/restart-wireplumber.yml
