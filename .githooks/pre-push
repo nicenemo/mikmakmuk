@@ -8,10 +8,17 @@ if ! command -v trufflehog >/dev/null 2>&1; then
     exit 1
 fi
 
+# No self-update (it fails on a root-owned install and is reported as a finding). Some packages ship a wrapper script
+# that already passes --no-update, and trufflehog rejects a repeated flag (-I: never match inside a binary).
+update_flag=(--no-update)
+if grep -qI -- '--no-update' "$(command -v trufflehog)"; then
+    update_flag=()
+fi
+
 # Scan only what the remote does not have yet; on the first push scan everything.
 if git rev-parse --verify --quiet "@{upstream}" >/dev/null; then
     base="$(git rev-parse "@{upstream}")"
-    trufflehog git "file://$PWD" --no-update --since-commit "$base" --branch HEAD --results=verified,unknown,unverified --fail >/dev/null
+    trufflehog git "file://$PWD" "${update_flag[@]}" --since-commit "$base" --branch HEAD --results=verified,unknown,unverified --fail >/dev/null
 else
-    trufflehog git "file://$PWD" --no-update --results=verified,unknown,unverified --fail >/dev/null
+    trufflehog git "file://$PWD" "${update_flag[@]}" --results=verified,unknown,unverified --fail >/dev/null
 fi
