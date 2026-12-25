@@ -45,19 +45,21 @@ add `localhost` to the limit).
 ## Linting
 
 ```bash
-ansible-lint
+ansible-lint                    # config: .ansible-lint (production profile)
 yamllint .                       # config: .yamllint (120 cols, ansible-lint compatible)
 markdownlint-cli2 "**/*.md"     # config: .markdownlint-cli2.yaml (ignores playbooks/, asterisk lists, 120 cols)
 editorconfig-checker
 prettier --check .
 ```
 
-Secrets: tracked hooks in `.githooks/` (enable with `./githooks-setup.sh`): `pre-commit` runs gitleaks and yamllint,
-`pre-push` runs trufflehog (ADR 0016). Never bypass them with `--no-verify`.
+Secrets: tracked hooks in `.githooks/` (enable with `./githooks-setup.sh`): `pre-commit` runs gitleaks,
+yamllint, ansible-lint and markdownlint-cli2, `pre-push` runs trufflehog (ADR 0016, ADR 0020). Never bypass them with
+`--no-verify`.
 
-There are no tests; verification is running against the nodes (teardown → setup cycle is the idempotency test). The
-only CI (`.github/workflows/static.yml`) deploys `index.html` (and nothing else) to GitHub Pages; the benchmark playbooks
-edit the cards in it, so keep it at the repo root.
+There are no tests; verification is running against the nodes (teardown → setup cycle is the idempotency test). Two
+workflows: `.github/workflows/checks.yml` repeats the linters, both secret scanners over the whole history and a syntax
+check of every playbook on every push (it only reads); `static.yml` deploys the page files to GitHub Pages from `main`.
+The benchmark playbooks edit the cards in `index.html`, so keep it at the repo root.
 
 ## Architecture
 

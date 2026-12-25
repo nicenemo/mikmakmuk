@@ -1,0 +1,74 @@
+---
+# The same checks as the git hooks, on a clean machine. Read only: nothing is deployed and no playbook is executed.
+name: Checks
+
+"on":
+  push:
+    branches: ["**"]
+  pull_request:
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the run of the older one.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secrets (gitleaks, trufflehog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout with the whole history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan with gitleaks
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1
+          git --redact --no-banner --verbose
+      - name: Scan with trufflehog
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/trufflesecurity/trufflehog:3.100.0
+          git file:///repo --no-update --results=verified,unknown,unverified --fail > /dev/null
+
+  lint:
+    name: Lint and playbook syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the linters
+        run: pip install ansible-core==2.22.1 ansible-lint==26.11.1 yamllint==1.38.0
+      - name: Install the collections
+        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+      - name: Lint the workflows (actionlint)
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -color
+      - name: Lint the Markdown (markdownlint-cli2)
+        run: docker run --rm -v "$PWD:/workdir:ro" davidanson/markdownlint-cli2:v0.24.2 "**/*.md"
+      - name: Lint the YAML (yamllint)
+        run: yamllint .
+      - name: Lint the playbooks (ansible-lint)
+        run: ansible-lint .
+      - name: Check the syntax of every playbook (nothing is executed)
+        run: |
+          mapfile -t playbooks < <(find . playbooks -maxdepth 1 -name '*.yml' \
+            ! -name inventory.yml ! -name requirements.yml | sort -u)
+          echo "${#playbooks[@]} playbooks"
+          test "${#playbooks[@]}" -gt 0
+          ansible-playbook --syntax-check "${playbooks[@]}"

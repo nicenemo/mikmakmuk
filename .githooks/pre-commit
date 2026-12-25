@@ -9,7 +9,19 @@ fi
 
 gitleaks git --staged --redact --no-banner --verbose
 
-# Lint only where the repository has a yamllint configuration.
-if [ -f .yamllint ]; then
-    yamllint . >/dev/null
+yamllint . >/dev/null
+
+if ! command -v ansible-lint >/dev/null 2>&1; then
+    echo "pre-commit: ansible-lint is not installed (sudo pacman -S ansible-lint); refusing to commit unlinted." >&2
+    exit 1
 fi
+
+# An explicit path and no stdin: without them ansible-lint waits for a playbook on stdin when there is no terminal.
+ansible-lint -q . >/dev/null </dev/null
+
+if ! command -v markdownlint-cli2 >/dev/null 2>&1; then
+    echo "pre-commit: markdownlint-cli2 is not installed (sudo pacman -S markdownlint-cli2); refusing to commit unlinted." >&2
+    exit 1
+fi
+
+markdownlint-cli2 "**/*.md" >/dev/null
