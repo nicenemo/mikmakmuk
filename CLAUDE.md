@@ -56,10 +56,11 @@ Secrets: tracked hooks in `.githooks/` (enable with `./githooks-setup.sh`): `pre
 yamllint, ansible-lint and markdownlint-cli2, `pre-push` runs trufflehog (ADR 0016, ADR 0020). Never bypass them with
 `--no-verify`.
 
-There are no tests; verification is running against the nodes (teardown → setup cycle is the idempotency test). Two
-workflows: `.github/workflows/checks.yml` repeats the linters, both secret scanners over the whole history and a syntax
-check of every playbook on every push (it only reads); `static.yml` deploys the page files to GitHub Pages from `main`.
-The benchmark playbooks edit the cards in `index.html`, so keep it at the repo root.
+There are no tests; verification is running against the nodes (teardown → setup cycle is the idempotency test). Three
+workflows: `codeql.yml` (security faults in the code), `.github/workflows/checks.yml` repeats the linters, both secret
+scanners over the whole history and a syntax check of every playbook on every push (it only reads); `static.yml`
+deploys the page files to GitHub Pages from `main`. The benchmark playbooks edit the cards in `index.html`, so keep it
+at the repo root.
 
 ## Architecture
 

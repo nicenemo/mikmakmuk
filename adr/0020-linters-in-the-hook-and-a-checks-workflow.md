@@ -18,6 +18,9 @@ automatically either, so nothing checked a commit from a checkout without them.
   every playbook. It runs on every push, on a pull request and by hand.
 * The workflow only reads (`contents: read`), gets no secrets, executes no playbook and has a time limit per job. The
   versions of the tools and actions are pinned and equal to those on the control machine.
+* A second workflow, `.github/workflows/codeql.yml`, runs CodeQL on the JavaScript, the Python and the workflows. It is
+  free for a public repository with an open source licence, and it may write only its findings (`security-events:
+  write`).
 
 ## Consequences
 
