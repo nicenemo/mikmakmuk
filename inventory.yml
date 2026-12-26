@@ -70,7 +70,7 @@ all:
         jbang_install_dir: /opt/jbang
         # Repository and CachyOS packages for building the firmware (PlatformIO), the Java tools (JDK 27, JBang),
         # the site (Node), the BPF loader (clang, llvm, libbpf, bpf) and for working with Claude Code
-        # (bubblewrap and socat are the tools of its sandbox).
+        # (bubblewrap and socat are the tools of its sandbox). github-cli reads the workflow runs and CodeQL findings.
         nachtgespenst_packages:
           - python
           - python-pip
@@ -95,6 +95,7 @@ all:
           - bubblewrap
           - socat
           - gitleaks
+          - github-cli
           - claude-code
         # The group that may read the board's /dev/input/eventN (files/72-nachtgespenst-input.rules):
         # mik is used over SSH, where uaccess gives nothing.
